@@ -46,9 +46,9 @@ jobs:
         shell: pwsh
         run: |
           $v = "${{ needs.version.outputs.full }}"
-          dotnet publish src/KeenPdf.Cli -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-cli-$v-win-x64 -o ./tmp/cli
-          dotnet publish src/KeenPdf.Mcp -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-mcp-$v-win-x64 -o ./tmp/mcp
-          dotnet publish src/KeenPdf.Server -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-server-$v-win-x64 -o ./tmp/server
+          dotnet publish src/KeenPdf.Cli -c Release -r win-x64 -p:Version=$v -o ./tmp/cli
+          dotnet publish src/KeenPdf.Mcp -c Release -r win-x64 -p:Version=$v -o ./tmp/mcp
+          dotnet publish src/KeenPdf.Server -c Release -r win-x64 -p:Version=$v -o ./tmp/server
           mkdir publish
           cp ./tmp/cli/*.exe, ./tmp/mcp/*.exe, ./tmp/server/*.exe, ./tmp/server/appsettings.json ./publish/
 
@@ -56,12 +56,11 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           V="${{ needs.version.outputs.full }}"
-          dotnet publish src/KeenPdf.Cli -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-cli-$V-linux-x64 -o ./tmp/cli
-          dotnet publish src/KeenPdf.Mcp -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-mcp-$V-linux-x64 -o ./tmp/mcp
-          dotnet publish src/KeenPdf.Server -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-server-$V-linux-x64 -o ./tmp/server
+          dotnet publish src/KeenPdf.Cli -c Release -r linux-x64 -p:Version=$V -o ./tmp/cli
+          dotnet publish src/KeenPdf.Mcp -c Release -r linux-x64 -p:Version=$V -o ./tmp/mcp
+          dotnet publish src/KeenPdf.Server -c Release -r linux-x64 -p:Version=$V -o ./tmp/server
           mkdir -p ./publish
-          cp ./tmp/cli/keenpdf-cli-* ./tmp/mcp/keenpdf-mcp-* ./tmp/server/keenpdf-server-* ./tmp/server/appsettings.json ./publish/
-          rm -f ./publish/*.dbg
+          cp ./tmp/cli/keenpdf-cli ./tmp/mcp/keenpdf-mcp ./tmp/server/keenpdf-server ./tmp/server/appsettings.json ./publish/
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v6
