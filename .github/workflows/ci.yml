@@ -1,0 +1,49 @@
+name: Build & Test (NativeAOT)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-and-aot:
+    strategy:
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Linux font libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1 libfreetype6 fonts-liberation clang zlib1g-dev
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Run Unit Tests
+        run: dotnet test KeenPdf.slnx --configuration Release
+
+      - name: Verify NativeAOT Publish (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          dotnet publish src/KeenPdf.Cli --configuration Release
+          dotnet publish src/KeenPdf.Mcp --configuration Release
+          dotnet publish src/KeenPdf.Server --configuration Release
+
+      - name: Publish NativeAOT (Linux x64)
+        if: runner.os == 'Linux'
+        run: |
+          dotnet publish src/KeenPdf.Cli --configuration Release -r linux-x64
+          dotnet publish src/KeenPdf.Mcp --configuration Release -r linux-x64
+          dotnet publish src/KeenPdf.Server --configuration Release -r linux-x64 -o ./publish/server
+
+      - name: Upload Linux Server Artifact
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v6
+        with:
+          name: KeenPdf.Server-linux-x64
+          path: ./publish/server/
+          if-no-files-found: error
+          retention-days: 1
