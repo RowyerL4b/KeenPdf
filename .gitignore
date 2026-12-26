@@ -1,0 +1,32 @@
+# .NET build & NativeAOT artifacts
+bin/
+obj/
+publish/
+out/
+*.exe
+*.dll
+*.pdb
+*.obj
+*.lib
+*.exp
+*.ilc
+*.ilexe
+
+# IDE & OS files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Generated test PDFs & temporary templates
+*.pdf
+TestResults/
+template.json
+restructure.ps1
+
+# Local secret overrides (appsettings.json with demo key stays tracked)
+appsettings.Development.json
+appsettings.Production.json

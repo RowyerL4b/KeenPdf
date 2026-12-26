@@ -1,0 +1,286 @@
+<!--
+  KeenPdf Studio — JSON Template Guide
+  Copyright (c) 2026 Rowyer L4b
+  Licensed under AGPLv3 / Commercial License
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeenPdf Studio — JSON Template Guide</title>
+  <script>
+    (() => {
+      const saved = localStorage.getItem('KeenPdf_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --bg-code-block: #0f172a;
+      --bg-preview: #1e293b;
+      --border: #e2e8f0;
+      --accent: #ea580c;
+      --accent-soft: #fff7ed;
+      --accent-border: #fdba74;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0d1117;
+      --bg-surface: #161b22;
+      --bg-subtle: #21262d;
+      --bg-hover: #30363d;
+      --bg-code-block: #010409;
+      --bg-preview: #090d13;
+      --border: #30363d;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.12);
+      --accent-border: rgba(251, 146, 60, 0.35);
+      --text-main: #f0f6fc;
+      --text-secondary: #c9d1d9;
+      --text-muted: #8b949e;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-page); color: var(--text-main); line-height: 1.6; }
+
+    header { position: sticky; top: 0; z-index: 10; background: var(--bg-surface); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; min-width: 0; }
+    .brand-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .brand-info h1 { font-size: 18px; font-weight: 700; line-height: 1.15; color: var(--text-main); letter-spacing: -0.3px; }
+    .brand-info h1 span { color: var(--accent); }
+    .brand-badge { font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-secondary); cursor: pointer; transition: 0.15s; }
+    .btn-icon:hover { background: var(--bg-hover); color: var(--text-main); }
+
+    .btn-back { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 7px; background: var(--bg-subtle); color: var(--text-secondary); font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--border); transition: 0.15s; white-space: nowrap; }
+    .btn-back:hover { color: var(--text-main); background: var(--bg-hover); }
+
+    .container { max-width: 960px; margin: 24px auto; padding: 0 24px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 26px; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
+    h2 { color: var(--text-main); font-size: 16px; font-weight: 700; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .layout-note { margin-bottom: 12px; font-size: 13.5px; color: var(--text-muted); }
+
+    code { background: var(--bg-subtle); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px; color: var(--accent); font-family: Consolas, monospace; font-size: 12.5px; }
+    pre { background: var(--bg-code-block); color: #e2e8f0; border: 1px solid var(--border); padding: 16px 18px; border-radius: 9px; overflow-x: auto; font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.55; margin-bottom: 20px; }
+    ul { margin-left: 20px; color: var(--text-secondary); }
+    li { margin-bottom: 7px; font-size: 13.5px; }
+
+    .preview-box { background: var(--bg-preview); padding: 24px; border-radius: 9px; display: flex; flex-direction: column; align-items: center; border: 1px solid var(--border); }
+    .preview-label { color: #94a3b8; font-size: 12.5px; margin-bottom: 14px; font-family: Consolas, monospace; }
+    canvas { width: 100%; max-width: 595px; height: auto; background: #ffffff; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-info">
+        <h1><span>KeenPdf</span> Studio</h1>
+        <span class="brand-badge">JSON Template Reference</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="themeToggleBtn" type="button" class="btn-icon" title="Toggle color theme" aria-label="Toggle color theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <a class="btn-icon" href="https://github.com/RowyerL4b/KeenPdf" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+        </svg>
+      </a>
+      <a class="btn-back" href="./">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Back to Playground
+      </a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>1. Document &amp; Hybrid Layout (Auto-Flow + Absolute)</h2>
+      <p id="guideLayoutNote" class="layout-note"></p>
+      <ul id="guideRootList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Supported Elements (<code>"type"</code>)</h2>
+      <ul id="guideElementsList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>3. Minimal Template &amp; Rendered Result</h2>
+      <pre>{
+  "defaultFont": "Arial",
+  "compression": "Fastest",
+  "pages": [
+    {
+      "width": 595,
+      "height": 842,
+      "elements": [
+        { "type": "rect", "x": 0, "y": 0, "w": 595, "h": 4, "fill": true, "color": "#EA580C" },
+        { "type": "text", "x": 48, "y": 36, "text": "RECEIPT #01", "size": 9, "style": "Bold", "color": "#EA580C" },
+        { "type": "text", "x": 48, "y": 54, "text": "KeenPdf Quick Receipt", "size": 22, "style": "Bold", "color": "#0F172A" },
+        { "type": "paragraph", "x": 48, "y": 90, "maxWidth": 499, "text": "Generated natively in C# (.NET 11) with zero external dependencies.", "size": 11, "color": "#475569" },
+        {
+          "type": "table",
+          "x": 48,
+          "y": 132,
+          "widths": [
+            359,
+            140
+          ],
+          "cellPadding": 9,
+          "rows": [
+            ["Item", "Price"],
+            ["NVMe SSD 1TB", "$89.00"],
+            ["Total", "$89.00"]
+          ]
+        }
+      ]
+    }
+  ]
+}</pre>
+
+      <div class="preview-box">
+        <div class="preview-label">Rendered Output Example (1:1 Scale, A4 595 x 842 pt)</div>
+        <canvas id="previewCanvas" width="595" height="842"></canvas>
+      </div>
+    </div>
+
+    <footer style="text-align: center; color: var(--text-muted); font-size: 13px;">
+      &copy; 2026 Rowyer L4b
+    </footer>
+
+  </div>
+
+  <script src="./schema.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY_THEME = 'KeenPdf_theme';
+      const ICONS = {
+        moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+        sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+      };
+
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        if (isDark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeIcon.innerHTML = ICONS.sun;
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          themeIcon.innerHTML = ICONS.moon;
+        }
+      }
+
+      const initialTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(initialTheme);
+
+      themeToggleBtn.addEventListener('click', () => {
+        const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(STORAGE_KEY_THEME, nextTheme);
+        applyTheme(nextTheme);
+      });
+
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        if (!localStorage.getItem(STORAGE_KEY_THEME)) {
+          applyTheme(e.matches ? 'dark' : 'light');
+        }
+      });
+
+      window.renderSchemaLists?.({
+        noteId: 'guideLayoutNote',
+        rootListId: 'guideRootList',
+        elementsListId: 'guideElementsList',
+        compact: false
+      });
+
+      // Render 1:1 preview matching the minimal template above
+      const c = document.getElementById('previewCanvas');
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 595, 842);
+
+      // Top accent bar
+      ctx.fillStyle = '#EA580C';
+      ctx.fillRect(0, 0, 595, 4);
+
+      // Header text
+      ctx.fillStyle = '#EA580C';
+      ctx.font = 'bold 9px Arial, sans-serif';
+      ctx.fillText('RECEIPT #01', 48, 45);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 22px Arial, sans-serif';
+      ctx.fillText('KeenPdf Quick Receipt', 48, 72);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '11px Arial, sans-serif';
+      ctx.fillText('Generated natively in C# (.NET 11) with zero external dependencies.', 48, 101);
+
+      // Table header
+      ctx.fillStyle = '#F1F5F9';
+      ctx.fillRect(48, 132, 499, 28);
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(48, 132, 499, 28);
+      ctx.beginPath();
+      ctx.moveTo(407, 132);
+      ctx.lineTo(407, 160);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 10px Arial, sans-serif';
+      ctx.fillText('Item', 57, 150);
+      ctx.fillText('Price', 416, 150);
+
+      // Row 1
+      ctx.strokeRect(48, 160, 499, 28);
+      ctx.beginPath();
+      ctx.moveTo(407, 160);
+      ctx.lineTo(407, 188);
+      ctx.stroke();
+      ctx.fillStyle = '#334155';
+      ctx.font = '10px Arial, sans-serif';
+      ctx.fillText('NVMe SSD 1TB', 57, 178);
+      ctx.fillText('$89.00', 416, 178);
+
+      // Row 2
+      ctx.strokeRect(48, 188, 499, 28);
+      ctx.beginPath();
+      ctx.moveTo(407, 188);
+      ctx.lineTo(407, 216);
+      ctx.stroke();
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 10px Arial, sans-serif';
+      ctx.fillText('Total', 57, 206);
+      ctx.fillText('$89.00', 416, 206);
+    })();
+  </script>
+</body>
+</html>

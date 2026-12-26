@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "KeenPdf-local": {
+      "command": "path/to/KeenPdf-mcp.exe",
+      "args": []
+    },
+    "KeenPdf-cloud": {
+      "type": "http",
+      "url": "http://localhost:5000/mcp",
+      "headers": {
+        "X-Api-Key": "KeenPdf-dev-secret-key-2026"
+      }
+    }
+  }
+}

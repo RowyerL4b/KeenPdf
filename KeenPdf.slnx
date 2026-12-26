@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="LICENSE" />
+    <File Path=".gitignore" />
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/pages.yml" />
+  </Folder>
+  <Folder Name="/examples/">
+    <File Path="examples/01_Showcase.cs" />
+    <File Path="examples/02_Invoice.cs" />
+    <File Path="examples/03_Analytics.cs" />
+    <File Path="examples/04_LongLoremIpsum.cs" />
+    <File Path="examples/06_MinimalApiServer.cs" />
+    <File Path="examples/07_HotReloadGuide.cs" />
+    <File Path="examples/08_CliCheatSheet.cs" />
+    <File Path="examples/ExampleHelpers.cs" />
+    <File Path="examples/mcp-config.example.json" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/KeenPdf/KeenPdf.csproj" />
+    <Project Path="src/KeenPdf.Cli/KeenPdf.Cli.csproj" />
+    <Project Path="src/KeenPdf.Server/KeenPdf.Server.csproj" />
+    <Project Path="src/KeenPdf.Mcp/KeenPdf.Mcp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeenPdf.Tests/KeenPdf.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+
+    <AssemblyTitle>KeenPdf Core Library</AssemblyTitle>
+    <Product>KeenPdf</Product>
+
+    <!-- NuGet Package Metadata -->
+    <PackageId>KeenPdf</PackageId>
+    <Version>0.0.1</Version>
+    <Authors>Rowyer L4b</Authors>
+    <Copyright>Copyright (c) 2026 Rowyer L4b</Copyright>
+    <Description>Zero-dependency, NativeAOT-ready PDF 1.4 generation engine for C# and .NET with TrueType Unicode/Cyrillic embedding, rich text, auto-flowing tables, and JSON templates.</Description>
+    <PackageTags>pdf;pdf-generator;nativeaot;zero-dependency;csharp</PackageTags>
+    <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
+    <PackageProjectUrl>https://rowyerl4b.github.io/KeenPdf</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/RowyerL4b/KeenPdf</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Templates\TEMPLATE_GUIDE.md" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
+

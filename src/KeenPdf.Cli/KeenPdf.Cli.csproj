@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>keenpdf-cli</AssemblyName>
+    <AssemblyTitle>KeenPdf CLI</AssemblyTitle>
+    <Product>KeenPdf</Product>
+    <Description>Zero-Dependency NativeAOT Command-Line PDF Generator</Description>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Version>0.0.1</Version>
+    <Authors>Rowyer L4b</Authors>
+    <Copyright>Copyright (c) 2026 Rowyer L4b</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KeenPdf\KeenPdf.csproj" />
+  </ItemGroup>
+
+</Project>
+

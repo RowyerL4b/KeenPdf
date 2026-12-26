@@ -1,0 +1,50 @@
+@KeenPdf.Server_HostAddress = http://localhost:5000
+@ApiKey = KeenPdf-dev-secret-key-2026
+
+### 1. Check server configuration
+GET {{KeenPdf.Server_HostAddress}}/api/config
+Accept: application/json
+
+###
+
+### 2. Render a simple PDF document
+POST {{KeenPdf.Server_HostAddress}}/api/render
+Content-Type: application/json
+X-Api-Key: {{ApiKey}}
+
+{
+  "defaultFont": "Arial",
+  "compression": "Fastest",
+  "pages": [
+    {
+      "width": 595,
+      "height": 842,
+      "elements": [
+        { "type": "rect", "x": 0, "y": 0, "w": 595, "h": 4, "fill": true, "color": "#EA580C" },
+        { "type": "text", "x": 48, "y": 40, "text": "KeenPdf HTTP Test", "size": 22, "style": "Bold", "color": "#0F172A" },
+        { "type": "paragraph", "x": 48, "y": 80, "maxWidth": 499, "text": "Generated via REST API from KeenPdf.Server.http.", "size": 11, "color": "#475569" }
+      ]
+    }
+  ]
+}
+
+###
+
+### 3. Clear cached system fonts
+POST {{KeenPdf.Server_HostAddress}}/api/cache/clear
+X-Api-Key: {{ApiKey}}
+
+###
+
+### 4. List available MCP tools (Streamable HTTP JSON-RPC 2.0)
+POST {{KeenPdf.Server_HostAddress}}/mcp
+Content-Type: application/json
+X-Api-Key: {{ApiKey}}
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/list"
+}
+
+###
