@@ -45,29 +45,32 @@ jobs:
       - name: Run Unit Tests
         run: dotnet test KeenPdf.slnx --configuration Release
 
-      - name: Publish NativeAOT (Windows)
+            - name: Publish NativeAOT (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $v = "${{ needs.version.outputs.full }}"
-          dotnet publish src/KeenPdf.Cli -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-cli-$v-win-x64 -o ./publish/win
-          dotnet publish src/KeenPdf.Mcp -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-mcp-$v-win-x64 -o ./publish/win
-          dotnet publish src/KeenPdf.Server -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-server-$v-win-x64 -o ./publish/win
-          Remove-Item ./publish/win/*.pdb -Force -ErrorAction SilentlyContinue
+          dotnet publish src/KeenPdf.Cli -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-cli-$v-win-x64 -o ./tmp/cli
+          dotnet publish src/KeenPdf.Mcp -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-mcp-$v-win-x64 -o ./tmp/mcp
+          dotnet publish src/KeenPdf.Server -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-server-$v-win-x64 -o ./tmp/server
+          New-Item -ItemType Directory -Force -Path ./publish | Out-Null
+          Copy-Item ./tmp/cli/*.exe, ./tmp/mcp/*.exe, ./tmp/server/*.exe, ./tmp/server/appsettings.json ./publish/
 
       - name: Publish NativeAOT (Linux x64)
         if: runner.os == 'Linux'
         run: |
           V="${{ needs.version.outputs.full }}"
-          dotnet publish src/KeenPdf.Cli -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-cli-$V-linux-x64 -o ./publish/linux
-          dotnet publish src/KeenPdf.Mcp -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-mcp-$V-linux-x64 -o ./publish/linux
-          dotnet publish src/KeenPdf.Server -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-server-$V-linux-x64 -o ./publish/linux
-          rm -f ./publish/linux/*.dbg
+          dotnet publish src/KeenPdf.Cli -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-cli-$V-linux-x64 -o ./tmp/cli
+          dotnet publish src/KeenPdf.Mcp -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-mcp-$V-linux-x64 -o ./tmp/mcp
+          dotnet publish src/KeenPdf.Server -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-server-$V-linux-x64 -o ./tmp/server
+          mkdir -p ./publish
+          cp ./tmp/cli/keenpdf-cli-* ./tmp/mcp/keenpdf-mcp-* ./tmp/server/keenpdf-server-* ./tmp/server/appsettings.json ./publish/
+          rm -f ./publish/*.dbg
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: KeenPdf-${{ needs.version.outputs.full }}-${{ runner.os }}
+          name: KeenPdf-${{ needs.version.outputs.full }}-${{ runner.os }}-x64
           path: ./publish/
           if-no-files-found: error
           retention-days: 5
