@@ -2,6 +2,14 @@ name: Build & Test (NativeAOT)
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish to GitHub Releases'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
 
 jobs:
   version:
@@ -62,10 +70,47 @@ jobs:
           mkdir -p ./publish
           cp ./tmp/cli/keenpdf-cli ./tmp/mcp/keenpdf-mcp ./tmp/server/keenpdf-server ./tmp/server/appsettings.json ./publish/
 
-      - name: Upload Artifacts
-        uses: actions/upload-artifact@v6
+      - name: Upload Windows Artifact
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
         with:
-          name: KeenPdf-${{ needs.version.outputs.full }}-${{ runner.os }}-x64
+          name: KeenPdf-win-x64-${{ needs.version.outputs.full }}
           path: ./publish/
           if-no-files-found: error
           retention-days: 5
+
+      - name: Upload Linux Artifact
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: KeenPdf-linux-x64-${{ needs.version.outputs.full }}
+          path: ./publish/
+          if-no-files-found: error
+          retention-days: 5
+
+  release:
+    needs: [ version, test-and-aot ]
+    if: inputs.publish_release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: ./artifacts
+
+      - name: Package Release Archives
+        run: |
+          V="${{ needs.version.outputs.full }}"
+          chmod +x "./artifacts/KeenPdf-linux-x64-$V/keenpdf-cli" "./artifacts/KeenPdf-linux-x64-$V/keenpdf-mcp" "./artifacts/KeenPdf-linux-x64-$V/keenpdf-server"
+          (cd "./artifacts/KeenPdf-win-x64-$V" && zip -r "../../KeenPdf-win-x64-$V.zip" .)
+          (cd "./artifacts/KeenPdf-linux-x64-$V" && zip -r "../../KeenPdf-linux-x64-$V.zip" .)
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ needs.version.outputs.full }}"
+          gh release create "v$V" \
+            "KeenPdf-win-x64-$V.zip" \
+            "KeenPdf-linux-x64-$V.zip" \
+            --title "KeenPdf v$V" \
+            --generate-notes
