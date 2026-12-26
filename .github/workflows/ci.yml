@@ -93,6 +93,7 @@ jobs:
     if: inputs.publish_release
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
         with:
           path: ./artifacts
