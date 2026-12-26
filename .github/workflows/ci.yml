@@ -3,8 +3,41 @@ name: Build & Test (NativeAOT)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  variables: write
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.ver.outputs.full }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: ver
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [xml]$proj = Get-Content src/KeenPdf.Server/KeenPdf.Server.csproj
+          $base = ($proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1).Trim()
+          $savedBase = "${{ vars.LAST_BASE_VERSION }}"
+          $counter = if ("${{ vars.BUILD_COUNTER }}" -match '^\d+$') { [int]"${{ vars.BUILD_COUNTER }}" } else { 0 }
+
+          if ($savedBase -ne $base) {
+              $counter = 1
+              gh variable set LAST_BASE_VERSION --body "$base"
+          } else {
+              $counter++
+          }
+
+          gh variable set BUILD_COUNTER --body "$counter"
+          $full = "$base.$counter"
+          "full=$full" >> $env:GITHUB_OUTPUT
+          Write-Host "Build version: $full"
+
   test-and-aot:
+    needs: version
     strategy:
       matrix:
         os: [ ubuntu-latest, windows-latest ]
@@ -25,25 +58,29 @@ jobs:
       - name: Run Unit Tests
         run: dotnet test KeenPdf.slnx --configuration Release
 
-      - name: Verify NativeAOT Publish (Windows)
+      - name: Publish NativeAOT (Windows)
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          dotnet publish src/KeenPdf.Cli --configuration Release
-          dotnet publish src/KeenPdf.Mcp --configuration Release
-          dotnet publish src/KeenPdf.Server --configuration Release
+          $v = "${{ needs.version.outputs.full }}"
+          dotnet publish src/KeenPdf.Cli -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-cli-$v-win-x64 -o ./publish/win
+          dotnet publish src/KeenPdf.Mcp -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-mcp-$v-win-x64 -o ./publish/win
+          dotnet publish src/KeenPdf.Server -c Release -r win-x64 -p:Version=$v -p:AssemblyName=keenpdf-server-$v-win-x64 -o ./publish/win
+          Remove-Item ./publish/win/*.pdb -Force -ErrorAction SilentlyContinue
 
       - name: Publish NativeAOT (Linux x64)
         if: runner.os == 'Linux'
         run: |
-          dotnet publish src/KeenPdf.Cli --configuration Release -r linux-x64
-          dotnet publish src/KeenPdf.Mcp --configuration Release -r linux-x64
-          dotnet publish src/KeenPdf.Server --configuration Release -r linux-x64 -o ./publish/server
+          V="${{ needs.version.outputs.full }}"
+          dotnet publish src/KeenPdf.Cli -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-cli-$V-linux-x64 -o ./publish/linux
+          dotnet publish src/KeenPdf.Mcp -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-mcp-$V-linux-x64 -o ./publish/linux
+          dotnet publish src/KeenPdf.Server -c Release -r linux-x64 -p:Version=$V -p:AssemblyName=keenpdf-server-$V-linux-x64 -o ./publish/linux
+          rm -f ./publish/linux/*.dbg
 
-      - name: Upload Linux Server Artifact
-        if: runner.os == 'Linux'
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: KeenPdf.Server-linux-x64
-          path: ./publish/server/
+          name: KeenPdf-${{ needs.version.outputs.full }}-${{ runner.os }}
+          path: ./publish/
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 5
