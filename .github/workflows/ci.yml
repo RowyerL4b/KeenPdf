@@ -3,10 +3,6 @@ name: Build & Test (NativeAOT)
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
-  variables: write
-
 jobs:
   version:
     runs-on: ubuntu-latest
@@ -14,25 +10,16 @@ jobs:
       full: ${{ steps.ver.outputs.full }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - id: ver
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           [xml]$proj = Get-Content src/KeenPdf.Server/KeenPdf.Server.csproj
           $base = ($proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1).Trim()
-          $savedBase = "${{ vars.LAST_BASE_VERSION }}"
-          $counter = if ("${{ vars.BUILD_COUNTER }}" -match '^\d+$') { [int]"${{ vars.BUILD_COUNTER }}" } else { 0 }
-
-          if ($savedBase -ne $base) {
-              $counter = 1
-              gh variable set LAST_BASE_VERSION --body "$base"
-          } else {
-              $counter++
-          }
-
-          gh variable set BUILD_COUNTER --body "$counter"
-          $full = "$base.$counter"
+          $verCommit = git log -S "<Version>$base</Version>" --reverse --format="%H" -n 1 src/KeenPdf.Server/KeenPdf.Server.csproj
+          $build = if ($verCommit) { (git rev-list --count "$verCommit..HEAD") + 1 } else { 1 }
+          $full = "$base.$build"
           "full=$full" >> $env:GITHUB_OUTPUT
           Write-Host "Build version: $full"
 
