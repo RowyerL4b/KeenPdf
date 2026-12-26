@@ -59,7 +59,6 @@ jobs:
           dotnet publish src/KeenPdf.Server -c Release -r win-x64 -p:Version=$v -o ./tmp/server
           mkdir publish
           cp ./tmp/cli/*.exe, ./tmp/mcp/*.exe, ./tmp/server/*.exe, ./tmp/server/appsettings.json ./publish/
-
       - name: Publish NativeAOT (Linux x64)
         if: runner.os == 'Linux'
         run: |
@@ -113,5 +112,7 @@ jobs:
           gh release create "v$V" \
             "KeenPdf-win-x64-$V.zip" \
             "KeenPdf-linux-x64-$V.zip" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
             --title "KeenPdf v$V" \
             --generate-notes
